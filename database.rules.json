@@ -4,6 +4,7 @@
     ".write": false,
     "opens": {
       "$user": {
+        ".read": true,
         "$day": {
           ".write": "$user.matches(/^(Tester|Liew Mun Hin|Teng Siek Chun|Everlyn Yin Jia May|Choong Wei Jun|Ong Xue Hui|Wil Ee Gin Hao|Thaddeus Tay Tze|Laurence Lau Jun Wen|Too Yong Kang)$/) && $day.matches(/^20[0-9][0-9]-[0-1][0-9]-[0-3][0-9]$/) && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"
         }

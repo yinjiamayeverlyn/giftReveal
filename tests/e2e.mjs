@@ -266,8 +266,18 @@ const groups = {
     await page.setRequestInterception(true);
     page.on('request', (r) => {
       if (!r.url().includes('firebasedatabase.app')) return r.continue();
+      const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'PUT' };
+      if (r.method() === 'GET') {
+        const who = decodeURIComponent(new URL(r.url()).pathname).slice('/opens/'.length, -'.json'.length);
+        const days = { '2020-01-01': 5 }; // an earlier day
+        for (const { path } of sent) {
+          const [, , name, file] = path.split('/');
+          if (name === who) days[file.slice(0, -5)] = (days[file.slice(0, -5)] ?? 0) + 1;
+        }
+        return r.respond({ status: 200, headers, contentType: 'application/json', body: JSON.stringify(who === 'Ong Xue Hui' ? null : days) });
+      }
       if (r.method() === 'PUT') sent.push({ path: decodeURIComponent(new URL(r.url()).pathname), body: r.postData() });
-      return r.respond({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'PUT' } });
+      return r.respond({ status: 204, headers });
     });
     await page.setViewport(DESKTOP);
     await page.goto(`${URL_}?override=${encodeURIComponent('{"animationSpeed":4}')}`);
@@ -286,17 +296,26 @@ const groups = {
     await page.click('.pack-reveal__close');
     await page.waitForFunction(() => !document.querySelector('.pack-reveal'));
     await sleep(500);
-    const listed = await page.$$eval('.names button', (all) => all.map((b) => b.textContent));
+    const shows = (today, total) =>
+      page.waitForFunction((a, b) => document.querySelector('.count').innerText === `Packets opened today: ${a}\nTotal: ${b}`, { timeout: 5000 }, today, total).then(() => true, () => false);
+    check('Tester count includes the open just made', await shows(1, 6));
+    const listed = await page.$$eval('.who option', (all) => all.map((b) => b.textContent));
     check('ten names listed', listed.length === 10, listed.join());
     await page.setViewport({ width: 390, height: 844 });
     await page.screenshot({ path: 'tests/output/names.png' });
     await page.setViewport(DESKTOP);
-    await page.evaluate(() => [...document.querySelectorAll('.names button')].find((b) => b.textContent === 'Choong Wei Jun').click());
+    await page.select('.who select', 'Ong Xue Hui');
+    check('someone with no opens shows 0', await shows(0, 0));
+    await page.select('.who select', 'Choong Wei Jun');
+    check('count follows the chosen name', await shows(0, 5));
+    await page.click('.who button');
     await until('idle');
     await tap();
     await until('revealed');
     check('next open counts for the chosen name', names() === 'Tester,Choong Wei Jun', names());
     check('sends a dated +1', sent.every((r) => /^\/opens\/[^/]+\/\d{4}-\d\d-\d\d\.json$/.test(r.path) && r.body === '{".sv":{"increment":1}}'), JSON.stringify(sent.at(-1)));
+    await page.click('.pack-reveal__close');
+    check('count updates after closing', await shows(1, 6));
     await browser.close();
   },
 

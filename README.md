@@ -27,12 +27,12 @@ The site build uses relative asset paths, so it works from the repository's Page
 
 ## Count packet opens
 
-The page starts as **Tester**. Closing the packet shows the list of names; tapping a name opens a packet for that person. Reloading goes back to Tester.
+The page starts as **Tester**. Closing the packet shows a dropdown of names with the chosen person's count for today and in total. **Show the packet** opens a packet for that person. Reloading goes back to Tester.
 
 Each tap that tears a packet open adds 1 to `opens/<name>/<date>` in Firebase Realtime Database. Replays count too. Opens made while offline are not counted, and neither are pages opened with `?sample` or `?debug`.
 
-- **See the totals:** Firebase console → **Realtime Database → Data**.
-- **Set up or change the rules:** paste `database.rules.json` into **Realtime Database → Rules** and click **Publish**. They allow only the listed names, adding 1 at a time, and nobody can read the totals from the website.
+- **See everyone's totals:** Firebase console → **Realtime Database → Data**.
+- **Set up or change the rules:** paste `database.rules.json` into **Realtime Database → Rules** and click **Publish**. They allow only the listed names, adding 1 at a time, and let the website read one person's count at a time. There is no login, so anyone who has the link can see those counts.
 - **Change the names or database:** edit `src/config/analytics.ts`, and the names in `database.rules.json`.
 
 ## Change the campaign
