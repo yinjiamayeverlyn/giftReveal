@@ -1,4 +1,4 @@
-# PBA PackReveal
+# PackReveal
 
 A foil packet floats over your website. Visitors tap to tear it open, a promotional image slides out, and tapping the image brings a fresh sealed packet. It repeats without limit. There is no backend.
 
@@ -60,13 +60,13 @@ PNG, WebP and JPG all work, with or without transparency. Any aspect ratio is ke
 React 18 or newer. Either copy `src/pack-reveal/` into your project and run `npm install gsap three`, or install the packaged version:
 
 ```bash
-npm run build:lib && npm pack          # creates pba-packreveal-1.0.0.tgz
-npm install ../path/to/pba-packreveal-1.0.0.tgz   # in your site
+npm run build:lib && npm pack          # creates packreveal-1.0.0.tgz
+npm install ../path/to/packreveal-1.0.0.tgz   # in your site
 ```
 
 ```tsx
-import { PackRevealPopup } from 'pba-packreveal';
-import 'pba-packreveal/style.css'; // not needed if you copied the source folder
+import { PackRevealPopup } from 'packreveal';
+import 'packreveal/style.css'; // not needed if you copied the source folder
 
 <PackRevealPopup
   config={{
