@@ -15,6 +15,16 @@ npm run build:lib  # reusable component in dist-lib/
 
 Upload the contents of `dist/` to any static host. Add `?sample` to the demo address to see the neutral sample artwork.
 
+## Deploy to GitHub Pages
+
+The `main` branch deploys automatically with GitHub Actions:
+
+1. In the repository on GitHub, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
+2. Push a commit to `main`, or run **Deploy to GitHub Pages** from the **Actions** tab.
+3. When the workflow finishes, open the site URL shown in the deployment summary.
+
+The site build uses relative asset paths, so it works from the repository's Pages subpath.
+
 ## Change the campaign
 
 Edit **`src/config/campaign.ts`**. It is the only file you need for a new campaign.
