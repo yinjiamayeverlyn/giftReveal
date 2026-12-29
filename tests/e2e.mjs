@@ -258,6 +258,48 @@ const groups = {
     await shared.close();
   },
 
+  async counting() {
+    const browser = await launch();
+    const page = await browser.newPage();
+    const sent = [];
+    // Answer for the database, so the real totals are never touched
+    await page.setRequestInterception(true);
+    page.on('request', (r) => {
+      if (!r.url().includes('firebasedatabase.app')) return r.continue();
+      if (r.method() === 'PUT') sent.push({ path: decodeURIComponent(new URL(r.url()).pathname), body: r.postData() });
+      return r.respond({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'PUT' } });
+    });
+    await page.setViewport(DESKTOP);
+    await page.goto(`${URL_}?override=${encodeURIComponent('{"animationSpeed":4}')}`);
+    const until = (state) => page.waitForSelector(`.pack-reveal[data-state=${state}]`, { timeout: 15000 });
+    const tap = () => page.mouse.click(640, 400);
+    const names = () => sent.map((r) => r.path.split('/')[2]).join();
+    await until('idle');
+    check('showing a packet counts nothing', sent.length === 0);
+    await tap();
+    await tap(); // double click
+    await until('revealed');
+    check('first open counts once, for Tester', names() === 'Tester', names());
+    await tap();
+    await until('idle');
+    check('asking for a new packet counts nothing', sent.length === 1);
+    await page.click('.pack-reveal__close');
+    await page.waitForFunction(() => !document.querySelector('.pack-reveal'));
+    await sleep(500);
+    const listed = await page.$$eval('.names button', (all) => all.map((b) => b.textContent));
+    check('ten names listed', listed.length === 10, listed.join());
+    await page.setViewport({ width: 390, height: 844 });
+    await page.screenshot({ path: 'tests/output/names.png' });
+    await page.setViewport(DESKTOP);
+    await page.evaluate(() => [...document.querySelectorAll('.names button')].find((b) => b.textContent === 'Choong Wei Jun').click());
+    await until('idle');
+    await tap();
+    await until('revealed');
+    check('next open counts for the chosen name', names() === 'Tester,Choong Wei Jun', names());
+    check('sends a dated +1', sent.every((r) => /^\/opens\/[^/]+\/\d{4}-\d\d-\d\d\.json$/.test(r.path) && r.body === '{".sv":{"increment":1}}'), JSON.stringify(sent.at(-1)));
+    await browser.close();
+  },
+
   async layout() {
     const sizes = [[320, 568], [390, 844], [844, 390], [768, 1024], [1920, 1080]];
     const s = await session({ override: { animationSpeed: 3 } });

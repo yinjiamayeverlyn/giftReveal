@@ -1,6 +1,6 @@
 # PackReveal
 
-A foil packet floats over your website. Visitors tap to tear it open, a promotional image slides out, and tapping the image brings a fresh sealed packet. It repeats without limit. There is no backend.
+A foil packet floats over your website. Visitors tap to tear it open, a promotional image slides out, and tapping the image brings a fresh sealed packet. It repeats without limit. Packet opens are counted per staff member in a Firebase database.
 
 ## Run it
 
@@ -24,6 +24,16 @@ The `main` branch deploys automatically with GitHub Actions:
 3. When the workflow finishes, open the site URL shown in the deployment summary.
 
 The site build uses relative asset paths, so it works from the repository's Pages subpath.
+
+## Count packet opens
+
+The page starts as **Tester**. Closing the packet shows the list of names; tapping a name opens a packet for that person. Reloading goes back to Tester.
+
+Each tap that tears a packet open adds 1 to `opens/<name>/<date>` in Firebase Realtime Database. Replays count too. Opens made while offline are not counted, and neither are pages opened with `?sample` or `?debug`.
+
+- **See the totals:** Firebase console → **Realtime Database → Data**.
+- **Set up or change the rules:** paste `database.rules.json` into **Realtime Database → Rules** and click **Publish**. They allow only the listed names, adding 1 at a time, and nobody can read the totals from the website.
+- **Change the names or database:** edit `src/config/analytics.ts`, and the names in `database.rules.json`.
 
 ## Change the campaign
 
@@ -120,4 +130,4 @@ npm run build && npm run preview -- --port 4173
 npm run test:e2e     # in a second terminal; uses installed Edge or Chrome
 ```
 
-Covers 22 open-and-replay cycles on desktop and phone layouts (state order, memory, leftovers, frame rate, downloads), closing at every stage, keyboard use, reduced motion, missing WebGL, campaign dates and frequency, and screen sizes.
+Covers 22 open-and-replay cycles on desktop and phone layouts (state order, memory, leftovers, frame rate, downloads), closing at every stage, keyboard use, reduced motion, missing WebGL, campaign dates and frequency, screen sizes, and counting opens per name (against a stand-in, never the real database).

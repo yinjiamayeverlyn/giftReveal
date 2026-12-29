@@ -1,11 +1,14 @@
 import { StrictMode, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { gsap } from 'gsap';
+import { defaultUser, users } from '../config/analytics';
+import type { User } from '../config/analytics';
 import { campaign, sampleCampaign } from '../config/campaign';
 import { PackRevealPopup } from '../pack-reveal';
 import type { PackRevealHandle, PackState } from '../pack-reveal';
 import { frequencyAllows, isCampaignActive } from '../pack-reveal/campaign';
 import { resolveConfig } from '../pack-reveal/defaults';
+import { countOpen } from './countOpen';
 import './demo.css';
 
 // Demo-only URL options: ?sample, ?debug, ?override={"animationSpeed":0.5}
@@ -14,6 +17,8 @@ const config = {
   ...(query.has('sample') ? sampleCampaign : campaign),
   ...JSON.parse(query.get('override') ?? '{}'),
 };
+// Sample artwork and automated tests must not change the real totals
+const counting = !query.has('sample') && !query.has('debug');
 if (query.has('debug')) Object.assign(window, { gsap });
 
 /** Will the popup open by itself on this visit? */
@@ -24,6 +29,7 @@ const opensByItself = () => {
 
 function Demo() {
   const popup = useRef<PackRevealHandle>(null);
+  const [user, setUser] = useState<User>(defaultUser);
   const [state, setState] = useState<PackState>('hidden');
   // The page stays out of sight until the popup is closed (or if it cannot open)
   const [waiting, setWaiting] = useState(opensByItself);
@@ -31,26 +37,25 @@ function Demo() {
   const onStateChange = (next: PackState) => {
     setState(next);
     setWaiting(false);
+    // Entered once per packet, by the tap that tears it open
+    if (next === 'anticipating' && counting) void countOpen(user);
+  };
+  const start = (name: User) => {
+    setUser(name);
+    popup.current?.open();
   };
   return (
     <>
       <main className={hidden ? 'is-hidden' : undefined}>
-        <h1>PackReveal demo</h1>
-        <p>
-          This page stands in for your website. The packet opens over it by itself. Click the packet to tear
-          it open, click the image to get a new packet, and use the close button or Escape to come back here.
-        </p>
-        <div className="row">
-          <button type="button" onClick={() => popup.current?.open()}>
-            Show the packet
-          </button>
-          <a href={query.has('sample') ? '?' : '?sample'}>
-            {query.has('sample') ? 'Use the campaign artwork' : 'Use the sample artwork'}
-          </a>
+        <h1>Who is using this?</h1>
+        <p>Tap your name to show a packet to your customer.</p>
+        <div className="names">
+          {users.map((name) => (
+            <button key={name} type="button" aria-pressed={name === user} onClick={() => start(name)}>
+              {name}
+            </button>
+          ))}
         </div>
-        <p className="state">
-          State: <code>{state}</code>
-        </p>
       </main>
       <PackRevealPopup ref={popup} config={config} onStateChange={onStateChange} onError={() => setWaiting(false)} />
     </>
